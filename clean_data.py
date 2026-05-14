@@ -1,5 +1,6 @@
 import pandas as pd
-
+import matplotlib.pyplot as plt
+import numpy as np
 # ── Load ──────────────────────────────────────────────────────────────────────
 df = pd.read_csv('Data/SIMPLII.csv')
 
@@ -128,7 +129,23 @@ def categorize(transaction):
 df['Category'] = df['Transaction Details'].apply(categorize)
 
 df = pd.get_dummies(df, columns=['Category'], dtype=int)
+# ── Remove Occasional, expenses: University Fee, Tickets etc. ────────────────
+occasional_mask = (
+    df['Transaction Details'].str.contains('UNIVERSITY OF REGINA|U OF R|UOFR|UNIV OF REGINA', case=False, na=False, regex=True)
+    | df['Transaction Details'].str.contains('SASK JUSTICE', case=False, na=False)
+    | (df['Transaction Details'].str.contains('SGI-MY SGI', case=False, na=False) & (df['Funds Out'] <= 50))
+    | df['Transaction Details'].str.contains('IMPARK', case=False, na=False, regex=True)
+    | df['Transaction Details'].str.contains('CSRA|RECORD CHECKS', case=False, na=False, regex=True)
+    | df['Transaction Details'].str.contains('Amazon.ca',case=False, na=False, regex=True) & (df['Funds Out'] >= 625)
+    | df['Transaction Details'].str.contains('SAMOSA',case=False, na=False, regex=True) & (df['Funds Out'] == 170)
+    | df['Transaction Details'].str.contains('FYIDOCTORS',case=False, na=False, regex=True)
+    | df['Transaction Details'].str.contains('COMEWEL',case=False, na=False, regex=True)
+)
 
+df = df[~occasional_mask].reset_index(drop=True)
 # ── Save ──────────────────────────────────────────────────────────────────────
 df.to_csv('SIMPLII_clean.csv', index=False)
+top_5_rows = df.nlargest(10, 'Funds Out')
+
+print(top_5_rows['Funds Out'])
 print(f"Saved {len(df)} rows to SIMPLII_clean.csv")
