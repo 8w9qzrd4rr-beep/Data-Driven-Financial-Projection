@@ -127,7 +127,8 @@ def categorize(transaction):
 
 df['Category'] = df['Transaction Details'].apply(categorize)
 
+df = pd.get_dummies(df, columns=['Category'], dtype=int)
+
 # ── Save ──────────────────────────────────────────────────────────────────────
 df.to_csv('SIMPLII_clean.csv', index=False)
 print(f"Saved {len(df)} rows to SIMPLII_clean.csv")
-print(df['Category'].value_counts())
