@@ -137,9 +137,12 @@ occasional_mask = (
     | df['Transaction Details'].str.contains('IMPARK', case=False, na=False, regex=True)
     | df['Transaction Details'].str.contains('CSRA|RECORD CHECKS', case=False, na=False, regex=True)
     | df['Transaction Details'].str.contains('Amazon.ca',case=False, na=False, regex=True) & (df['Funds Out'] >= 625)
-    | df['Transaction Details'].str.contains('SAMOSA',case=False, na=False, regex=True) & (df['Funds Out'] == 170)
+    | df['Transaction Details'].str.contains('SAMOSA',case=False, na=False, regex=True) & (df['Funds Out'] > 100)
     | df['Transaction Details'].str.contains('FYIDOCTORS',case=False, na=False, regex=True)
     | df['Transaction Details'].str.contains('COMEWEL',case=False, na=False, regex=True)
+    | df['Transaction Details'].str.contains('BESTBUY',case=False, na=False, regex=True) & (df['Funds Out'] > 500)
+    | df['Transaction Details'].str.contains('TEMU',case=False, na=False, regex=True)
+    | df['Transaction Details'].str.contains('TAMARIND',case=False, na=False, regex=True) & (df['Funds Out']  > 80)
 )
 
 df = df[~occasional_mask].reset_index(drop=True)
